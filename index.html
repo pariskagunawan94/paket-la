@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trust Ground Arrangement</title>
+<meta name="description" content="Aplikasi Land Arrangement umroh Trust Ground Arrangement. Lihat paket, hitung total, kirim pesanan, dan kelola jemaah serta pembayaran. Tampilan hitam emas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* satu kolom, tab di atas; lengkung mihrab sebagai tanda paket */
+:root{--bg:#f7f6f2;--card:#fff;--fg:#17150f;--mut:#666052;--line:#ddd8c8;--gold:#8a6a14;--ink:#14120c;--onink:#e9c96a;--err:#a32d20;--ok:#22693f;--disp:Marcellus,Georgia,serif;--body:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0e0b;--card:#19170f;--fg:#f2eee2;--mut:#a9a291;--line:#36321f;--gold:#e0bd5c;--ink:#000;--onink:#e9c96a;--err:#ff8c7d;--ok:#7fd39d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f0e0b;--card:#19170f;--fg:#f2eee2;--mut:#a9a291;--line:#36321f;--gold:#e0bd5c;--ink:#000;--onink:#e9c96a;--err:#ff8c7d;--ok:#7fd39d;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{margin-bottom:12px}
+h1{font:400 24px/1.2 var(--disp);margin:0;flex:1;color:var(--gold)}
+h2{font:400 21px var(--disp);margin:24px 0 10px}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:8px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-height:40px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mut)}
+nav button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--gold);font-weight:600}
+.primary{background:var(--ink);color:var(--onink);border-color:var(--gold);font-weight:600}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pakets{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.pk{background:var(--card);border:1px solid var(--line);border-radius:120px 120px 8px 8px;padding:32px 16px 16px;text-align:center;display:flex;flex-direction:column;gap:8px}
+.pk b{font:400 34px var(--disp);color:var(--gold)}
+.pk ul{text-align:left;padding-left:18px;margin:0;flex:1;font-size:13px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:10px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut);min-width:0}
+label.ck{flex-direction:row;gap:8px;align-items:center}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;min-height:40px;width:100%;color:var(--fg);font-size:16px}
+input[type=checkbox]{width:18px;min-height:18px}
+.total{background:var(--ink);color:var(--onink);border-radius:8px;padding:14px;margin:12px 0;font-variant-numeric:tabular-nums}
+.total strong{font:400 30px var(--disp);display:block}
+.muted{color:var(--mut);font-size:13px}
+.msg{font-weight:600;color:var(--ok)}.msg.bad{color:var(--err)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:6px}.row>*{flex:1;min-width:120px}.row>button{flex:0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+h3{font-size:14px;margin:14px 0 6px}
+a{color:var(--gold)}
+.btn{display:block;text-align:center;text-decoration:none;border:1px solid var(--gold);border-radius:6px;padding:10px 14px}.btn.primary{color:var(--onink)}
+</style></head><body>
+<div class="wrap">
+<header><h1>Trust Ground Arrangement</h1></header>
+<nav role="tablist">
+<button data-t="paket" aria-selected="true">Paket</button>
+<button data-t="pesan">Pesan</button>
+</nav>
+
+<section id="paket">
+<p class="muted">Land Arrangement umroh di Makkah, Madinah, dan Jeddah. Harga per jamaah.</p>
+<div class="pakets" id="pakets"></div>
+<p class="muted">Harga LA belum termasuk visa dan bus. Minimal 35 pax; di bawah itu harga disesuaikan dengan budget. Tersedia juga Visa + Bus USD 135 (minimal 35 pax).</p>
+<p class="muted">WhatsApp: <span style="user-select:all">+966 54 979 6389</span> / <span style="user-select:all">+966 56 523 8759</span></p>
+</section>
+
+<section id="pesan" hidden>
+<h2>Hitung dan pesan</h2>
+<form id="f">
+<div class="grid">
+<label>Paket<select id="paketSel"></select></label>
+<label>Jumlah jamaah<input id="pax" type="number" min="1" max="1000" value="35" required></label>
+<label>Nama pemesan<input id="nama" required maxlength="80"></label>
+<label>Nama travel (jika ada)<input id="travel" maxlength="80"></label>
+<label>Nomor WhatsApp<input id="wa" type="tel" required maxlength="25"></label>
+<label>Tanggal tiba<input id="tiba" type="date"></label>
+<label>Tanggal pulang<input id="pulang" type="date"></label>
+<label>Hotel / catatan<input id="catatan" maxlength="300"></label>
+</div>
+<p><label class="ck"><input type="checkbox" id="visa"> Tambah Visa + Bus (USD 135 per jamaah)</label></p>
+<div class="total" aria-live="polite">Perkiraan total<strong id="tot"></strong><span id="rinci"></span></div>
+<p class="row"><a class="primary btn" id="kirim" target="_blank" rel="noopener">Pesan lewat WhatsApp</a></p>
+
+<div id="fallback" class="box" hidden>
+<p>Kalau WhatsApp tidak terbuka, salin teks ini dan kirim ke <span style="user-select:all">+966 56 523 8759</span>.</p>
+<textarea id="ringkas" rows="6" readonly></textarea>
+<p><button type="button" id="salin">Salin teks</button></p>
+</div>
+</form>
+</section>
+
+</div>
+<script>
+const P={hemat:{n:"Economy Hemat",h:65,i:["Penyambutan bandara & hotel oleh tim handling","Porter bandara pulang-pergi","Nasi box pulang-pergi & snack 4x","Fee bellman & muthowifah","Ujroh muthowif","Zam zam per jamaah"]},
+comfort:{n:"Regular Comfort",h:80,i:["Semua isi Economy Hemat","Zam zam, snack & buah di kamar hotel"]},
+premium:{n:"Exclusive Premium",h:90,i:["Semua isi Economy Hemat","Zam zam, snack & buah di kamar hotel","Welcome drink & welcome flower","Penyambutan spesial tim Trust"]},
+vip:{n:"VIP",h:0,i:["Layanan sesuai permintaan"]}};
+const STATUS=["Baru","Dikonfirmasi","Berjalan","Selesai","Batal"];
+const $=id=>document.getElementById(id);
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const usd=n=>"USD "+(Number(n)||0).toLocaleString("id-ID");
+
+function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+for(const s of ["paket","pesan"])$(s).hidden=s!==t}
+document.querySelector("nav").onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+
+for(const [k,p] of Object.entries(P)){
+ $("paketSel").append(el("option",{value:k,textContent:p.n+(p.h?" - "+usd(p.h):" - harga khusus")}));
+ $("pakets").append(el("article",{className:"pk"},el("div",{textContent:p.n}),el("b",{textContent:p.h?usd(p.h):"Khusus"}),
+  el("ul",{},...p.i.map(x=>el("li",{textContent:x}))),
+  el("button",{textContent:"Pilih paket",onclick:()=>{$("paketSel").value=k;calc();tab("pesan")}})));
+}
+function hitung(){const p=P[$("paketSel").value],pax=Math.max(0,parseInt($("pax").value)||0),visa=$("visa").checked;
+return{p,pax,visa,total:p.h?pax*(p.h+(visa?135:0)):0}}
+function ambil(){const h=hitung(),o={paket:$("paketSel").value,pax:h.pax,visa:h.visa,total:h.total};
+for(const k of ["nama","travel","wa","tiba","pulang","catatan"])o[k]=$(k).value.trim();return[h,o]}
+function teks(){const[h,o]=ambil();return`Pesanan LA Trust\nPaket: ${h.p.n}\nJamaah: ${o.pax}${o.visa?" + Visa + Bus":""}\nPerkiraan: ${o.total?usd(o.total):"harga khusus"}\nNama: ${o.nama}${o.travel?" ("+o.travel+")":""}\nWA: ${o.wa}\nTiba: ${o.tiba||"-"}, pulang: ${o.pulang||"-"}\nCatatan: ${o.catatan||"-"}`}
+function calc(){const{p,pax,visa,total}=hitung();
+$("tot").textContent=p.h?usd(total):"Harga khusus";
+$("rinci").textContent=(p.h?pax+" x "+usd(p.h+(visa?135:0)):pax+" jamaah")+(pax<35?". Di bawah 35 pax, harga akhir disesuaikan.":"");
+const t=teks();$("ringkas").value=t;$("kirim").href="https://wa.me/966565238759?text="+encodeURIComponent(t)}
+$("f").oninput=$("f").onchange=calc;
+
+$("kirim").onclick=e=>{if(!$("f").reportValidity()){e.preventDefault();return}
+ calc();$("fallback").hidden=false};
+$("f").onsubmit=e=>{e.preventDefault();$("kirim").click()};
+calc();
+$("salin").onclick=()=>navigator.clipboard.writeText($("ringkas").value).then(()=>$("salin").textContent="Tersalin").catch(()=>$("ringkas").select());
+
+</script>
+</body></html>
