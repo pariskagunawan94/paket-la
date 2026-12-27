@@ -39,6 +39,8 @@ input[type=checkbox]{width:18px;min-height:18px}
 summary{cursor:pointer;font-weight:600}
 h3{font-size:14px;margin:14px 0 6px}
 a{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}
+[hidden]{display:none!important}
 .btn{display:block;text-align:center;text-decoration:none;border:1px solid var(--gold);border-radius:6px;padding:10px 14px}.btn.primary{color:var(--onink)}
 </style></head><body>
 <div class="wrap">
@@ -52,6 +54,9 @@ a{color:var(--gold)}
 <p class="muted">Land Arrangement umroh di Makkah, Madinah, dan Jeddah. Harga per jamaah.</p>
 <div class="pakets" id="pakets"></div>
 <p class="muted">Harga LA belum termasuk visa dan bus. Minimal 35 pax; di bawah itu harga disesuaikan dengan budget. Tersedia juga Visa + Bus USD 135 (minimal 35 pax).</p>
+<h2>Paket 7 Hari Hotel + Visa (High Season)</h2>
+<p class="muted">Hotel bintang 3 / setaraf, visa umroh, tasreh, bus AC, handling dan ziarah. Harga per jamaah, berlaku untuk kedatangan sampai 20 Januari 2027. Setelah itu harga hotel dan LA turun, hubungi kami. Belum termasuk tiket pesawat, paspor, meningitis, dan perlengkapan.</p>
+<div id="hotel"></div>
 <p class="muted">WhatsApp: <span style="user-select:all">+966 54 979 6389</span> / <span style="user-select:all">+966 56 523 8759</span></p>
 </section>
 
@@ -60,6 +65,7 @@ a{color:var(--gold)}
 <form id="f">
 <div class="grid">
 <label>Paket<select id="paketSel"></select></label>
+<label id="kamarBox" hidden>Tipe kamar<select id="kamar"><option value="0">Quad (ber-4)</option><option value="1">Triple (ber-3)</option><option value="2">Double (ber-2)</option></select></label>
 <label>Jumlah jamaah<input id="pax" type="number" min="1" max="1000" value="35" required></label>
 <label>Nama pemesan<input id="nama" required maxlength="80"></label>
 <label>Nama travel (jika ada)<input id="travel" maxlength="80"></label>
@@ -68,7 +74,7 @@ a{color:var(--gold)}
 <label>Tanggal pulang<input id="pulang" type="date"></label>
 <label>Hotel / catatan<input id="catatan" maxlength="300"></label>
 </div>
-<p><label class="ck"><input type="checkbox" id="visa"> Tambah Visa + Bus (USD 135 per jamaah)</label></p>
+<p id="visaBox"><label class="ck"><input type="checkbox" id="visa"> Tambah Visa + Bus (USD 135 per jamaah)</label></p>
 <div class="total" aria-live="polite">Perkiraan total<strong id="tot"></strong><span id="rinci"></span></div>
 <p class="row"><a class="primary btn" id="kirim" target="_blank" rel="noopener">Pesan lewat WhatsApp</a></p>
 
@@ -86,6 +92,15 @@ const P={hemat:{n:"Economy Hemat",h:65,i:["Penyambutan bandara & hotel oleh tim 
 comfort:{n:"Regular Comfort",h:80,i:["Semua isi Economy Hemat","Zam zam, snack & buah di kamar hotel"]},
 premium:{n:"Exclusive Premium",h:90,i:["Semua isi Economy Hemat","Zam zam, snack & buah di kamar hotel","Welcome drink & welcome flower","Penyambutan spesial tim Trust"]},
 vip:{n:"VIP",h:0,i:["Layanan sesuai permintaan"]}};
+// harga per jamaah (Rp): [min pax, max pax, quad, triple, double]
+const H={ajyad:{n:"Maysan Al Maqam",mk:"Maysan Al Maqam / Snood Ajyad",md:"ODST Hotel",t:[
+[10,15,12752000,14914000,19239000],[16,20,11259000,13421000,17747000],[21,25,10799000,12961000,17286000],[26,30,10541000,12703000,17028000],
+[31,35,10283000,12445000,16770000],[36,40,10135000,12297000,16623000],[41,45,10025000,12187000,16512000],[49,50,9988000,12150000,16475000]]},
+nada:{n:"Nada Ajyad",mk:"Nada Ajyad / Wahat Ajyad",md:"Kayan Al Massi / Jawharat",t:[
+[10,15,11413000,13129000,16561000],[16,20,9920000,11636000,15069000],[21,25,9460000,11176000,14608000],[26,30,9202000,10918000,14350000],
+[31,35,8944000,10660000,14092000],[36,40,8796000,10512000,13945000],[41,45,8686000,10402000,13834000],[49,50,8649000,10365000,13797000]]}};
+const KAMAR=["Quad","Triple","Double"];
+const rp=n=>"Rp"+n.toLocaleString("id-ID");
 const STATUS=["Baru","Dikonfirmasi","Berjalan","Selesai","Batal"];
 const $=id=>document.getElementById(id);
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
@@ -101,14 +116,26 @@ for(const [k,p] of Object.entries(P)){
   el("ul",{},...p.i.map(x=>el("li",{textContent:x}))),
   el("button",{textContent:"Pilih paket",onclick:()=>{$("paketSel").value=k;calc();tab("pesan")}})));
 }
-function hitung(){const p=P[$("paketSel").value],pax=Math.max(0,parseInt($("pax").value)||0),visa=$("visa").checked;
+for(const [k,h] of Object.entries(H)){
+ $("paketSel").append(el("option",{value:k,textContent:"Hotel + Visa: "+h.n}));
+ const tr=(c,t)=>el("tr",{},...c.map(x=>el(t,{textContent:x})));
+ $("hotel").append(el("div",{className:"box"},el("b",{textContent:"Makkah: "+h.mk}),el("div",{textContent:"Madinah: "+h.md}),
+  el("div",{className:"scroll"},el("table",{},tr(["Pax",...KAMAR],"th"),...h.t.map(r=>tr([r[0]+"-"+r[1],rp(r[2]),rp(r[3]),rp(r[4])],"td")))),
+  el("p",{},el("button",{textContent:"Pilih hotel ini",onclick:()=>{$("paketSel").value=k;calc();tab("pesan");scrollTo(0,0)}}))));
+}
+const BATAS="2027-01-20";
+function hitung(){const k=$("paketSel").value;
+if(H[k]){const h=H[k],pax=Math.max(0,parseInt($("pax").value)||0),km=+$("kamar").value,r=h.t.find(r=>pax>=r[0]&&pax<=r[1]),turun=$("tiba").value>BATAS,harga=r&&!turun?r[2+km]:0;
+ return{hotel:true,turun,p:{n:"Hotel + Visa 7 hari: "+h.mk+" (Makkah), "+h.md+" (Madinah), "+KAMAR[km],h:harga},pax,visa:false,total:pax*harga}}
+const p=P[$("paketSel").value],pax=Math.max(0,parseInt($("pax").value)||0),visa=$("visa").checked;
 return{p,pax,visa,total:p.h?pax*(p.h+(visa?135:0)):0}}
 function ambil(){const h=hitung(),o={paket:$("paketSel").value,pax:h.pax,visa:h.visa,total:h.total};
 for(const k of ["nama","travel","wa","tiba","pulang","catatan"])o[k]=$(k).value.trim();return[h,o]}
-function teks(){const[h,o]=ambil();return`Pesanan LA Trust\nPaket: ${h.p.n}\nJamaah: ${o.pax}${o.visa?" + Visa + Bus":""}\nPerkiraan: ${o.total?usd(o.total):"harga khusus"}\nNama: ${o.nama}${o.travel?" ("+o.travel+")":""}\nWA: ${o.wa}\nTiba: ${o.tiba||"-"}, pulang: ${o.pulang||"-"}\nCatatan: ${o.catatan||"-"}`}
-function calc(){const{p,pax,visa,total}=hitung();
-$("tot").textContent=p.h?usd(total):"Harga khusus";
-$("rinci").textContent=(p.h?pax+" x "+usd(p.h+(visa?135:0)):pax+" jamaah")+(pax<35?". Di bawah 35 pax, harga akhir disesuaikan.":"");
+function teks(){const[h,o]=ambil();return`Pesanan LA Trust\nPaket: ${h.p.n}\nJamaah: ${o.pax}${o.visa?" + Visa + Bus":""}\nPerkiraan: ${o.total?(h.hotel?rp(o.total):usd(o.total)):"harga khusus"}\nNama: ${o.nama}${o.travel?" ("+o.travel+")":""}\nWA: ${o.wa}\nTiba: ${o.tiba||"-"}, pulang: ${o.pulang||"-"}\nCatatan: ${o.catatan||"-"}`}
+function calc(){const{hotel,turun,p,pax,visa,total}=hitung(),uang=hotel?rp:usd;
+$("kamarBox").hidden=!hotel;$("visaBox").hidden=!!hotel;
+$("tot").textContent=p.h?uang(total):"Harga khusus";
+$("rinci").textContent=(p.h?pax+" x "+uang(p.h+(visa?135:0)):pax+" jamaah")+(hotel?(p.h?". Sudah termasuk visa dan bus.":turun?". Kedatangan setelah 20 Januari: harga sudah turun, hubungi kami via WhatsApp.":". Jumlah ini belum ada di daftar, hubungi kami via WhatsApp."):(pax<35?". Di bawah 35 pax, harga akhir disesuaikan.":"")+($("tiba").value>BATAS?" Setelah 20 Januari harga LA turun, harga akhir kami konfirmasi.":""));
 const t=teks();$("ringkas").value=t;$("kirim").href="https://wa.me/966565238759?text="+encodeURIComponent(t)}
 $("f").oninput=$("f").onchange=calc;
 
