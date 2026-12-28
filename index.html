@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trust Ground Arrangement</title>
+<meta name="description" content="Visa + Bus, Land Arrangement, dan Hotel + Visa umroh di Makkah, Madinah, Jeddah.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0f0e0b;--card:#19170f;--fg:#f4f0e4;--mut:#a9a291;--line:#36321f;--gold:#e0bd5c;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:24px 16px 48px}
+header{text-align:center;margin-bottom:24px}
+h1{font:400 26px/1.2 Marcellus,Georgia,serif;color:var(--gold);margin:0}
+h2{font:400 22px Marcellus,Georgia,serif;margin:12px 0}
+.mut{color:var(--mut);font-size:13px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.menu{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:20px 18px;margin-bottom:12px}
+.menu b{font:400 20px Marcellus,Georgia,serif;display:block}.menu i{color:var(--gold);font-style:normal;font-size:22px}
+.back{background:none;border:0;padding-left:0;color:var(--gold)}
+details,.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:600}
+summary span:last-child{color:var(--gold);white-space:nowrap}
+ul{padding-left:18px;font-size:13px;color:var(--mut)}
+.gold{width:100%;background:var(--gold);color:#14120c;border-color:var(--gold);font-weight:600;display:block;text-align:center;text-decoration:none;border-radius:12px;padding:12px}
+.seg{display:flex;gap:8px;margin:12px 0}.seg button{flex:1}.seg [aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:600}
+.baris{display:flex;width:100%;justify-content:space-between;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.baris b{color:var(--gold)}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+label.ck{display:flex;gap:8px;align-items:center}
+input:not([type=checkbox]),select{display:block;width:100%;min-width:0;min-height:44px;margin-top:3px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px}
+.total{text-align:center;border:1px solid var(--gold);border-radius:12px;padding:14px;margin:14px 0}
+.total strong{font:400 32px Marcellus,Georgia,serif;color:var(--gold);display:block;font-variant-numeric:tabular-nums}
+</style></head><body><div class="wrap">
+<header><h1>Trust Ground Arrangement</h1><div class="mut">Makkah · Madinah · Jeddah</div></header>
+
+<main id="home">
+<button class="menu" data-go="visa"><span><b>Visa + Bus</b><span class="mut" id="mVisa"></span></span><i>›</i></button>
+<button class="menu" data-go="la"><span><b>Paket LA</b><span class="mut">Land Arrangement, harga per jamaah</span></span><i>›</i></button>
+<button class="menu" data-go="hotel"><span><b>Full Paket LA All In</b><span class="mut">Hotel + Visa + LA, 7 hari, bintang 3</span></span><i>›</i></button>
+</main>
+
+<section id="visa" hidden><button class="back" data-go="home">‹ Kembali</button>
+<h2>Visa + Bus</h2>
+<div class="total"><strong id="hVisa"></strong><span class="mut">per jamaah, minimal 35 pax</span></div>
+<button class="gold" id="pesanVisa">Pesan Visa + Bus</button></section>
+
+<section id="la" hidden><button class="back" data-go="home">‹ Kembali</button>
+<h2>Paket LA</h2><p class="mut">Belum termasuk visa dan bus. Minimal 35 pax; di bawah itu harga disesuaikan.</p>
+<div id="pakets"></div></section>
+
+<section id="hotel" hidden><button class="back" data-go="home">‹ Kembali</button>
+<h2>Full Paket LA All In</h2><p class="mut">Untuk kedatangan sampai <span id="tglBatas"></span>. Sudah termasuk hotel, visa, bus, dan LA. Belum termasuk tiket pesawat, paspor, meningitis, dan perlengkapan.</p>
+<p class="mut" id="gagal" hidden>Harga terbaru gagal dimuat. Mohon konfirmasi lewat WhatsApp.</p>
+<div class="seg" id="pilihHotel"></div><div id="info" class="mut"></div><div class="seg" id="pilihKamar"></div>
+<details><summary><span>Sudah termasuk</span><span>Lihat</span></summary><ul>
+<li>Hotel bintang 3 / setaraf di Makkah dan Madinah</li><li>Visa umroh, tasreh, dan bus AC</li><li>Tim handling Jeddah, Makkah, Madinah</li><li id="muthowif">Muthowif dan muthowifah</li>
+<li>Welcome drink air zamzam dan kurma</li><li>Nasi box kedatangan dan Al Baik kepulangan</li><li>Koper diantar ke depan pintu kamar</li><li>City tour / ziarah Makkah dan Madinah</li>
+<li>Snack 4x</li><li>Semua tips (muassasah, porter, driver, bellman)</li><li>Air zamzam 5 liter</li><li>Pelayanan medis, video dokumentasi, monitoring 24 jam</li></ul></details>
+<div id="daftar"></div><p class="mut">Ketuk jumlah jamaah untuk memesan.</p></section>
+
+<section id="pesan" hidden><button class="back" data-go="home">‹ Kembali</button>
+<h2>Pesan</h2>
+<form id="f">
+<label>Paket<select id="paketSel"></select></label>
+<label id="kamarBox">Tipe kamar<select id="kamar"><option value="0">Quad (ber-4)</option><option value="1">Triple (ber-3)</option><option value="2">Double (ber-2)</option></select></label>
+<label>Jumlah jamaah<input id="pax" type="number" min="1" max="1000" value="35" required></label>
+<label id="visaBox" class="ck"><input type="checkbox" id="tambahVisa"> <span>Tambah Visa + Bus (USD <span id="vb"></span>)</span></label>
+<label>Nama pemesan<input id="nama" required maxlength="80"></label>
+<label>Nomor WhatsApp<input id="wa" type="tel" required maxlength="25"></label>
+<label>Tanggal tiba<input id="tiba" type="date"></label>
+<label>Catatan<input id="catatan" maxlength="300"></label>
+<div class="total" aria-live="polite">Perkiraan total<strong id="tot"></strong><span class="mut" id="rinci"></span></div>
+<a class="gold" id="kirim" target="_blank" rel="noopener">Pesan lewat WhatsApp</a>
+</form></section>
+
+<p class="mut" style="text-align:center;margin-top:28px">WhatsApp: +966 54 979 6389 · +966 56 523 8759</p>
+</div>
+<script>
+const P={hemat:{n:"Economy Hemat",h:65,i:["Penyambutan bandara & hotel oleh tim handling","Porter bandara pulang-pergi","Nasi box pulang-pergi & snack 4x","Fee bellman & muthowifah","Ujroh muthowif","Zam zam per jamaah"]},
+comfort:{n:"Regular Comfort",h:80,i:["Semua isi Economy Hemat","Zam zam, snack & buah di kamar hotel"]},
+premium:{n:"Exclusive Premium",h:90,i:["Semua isi Economy Hemat","Zam zam, snack & buah di kamar hotel","Welcome drink & welcome flower","Penyambutan spesial tim Trust"]},
+vip:{n:"VIP",h:0,i:["Layanan sesuai permintaan"]}};
+const H={ajyad:{n:"Maysan Al Maqam",mk:"Maysan Al Maqam / Snood Ajyad",md:"ODST Hotel",t:[
+[10,15,12752000,14914000,19239000],[16,20,11259000,13421000,17747000],[21,25,10799000,12961000,17286000],[26,30,10541000,12703000,17028000],
+[31,35,10283000,12445000,16770000],[36,40,10135000,12297000,16623000],[41,45,10025000,12187000,16512000],[49,50,9988000,12150000,16475000]]},
+nada:{n:"Nada Ajyad",mk:"Nada Ajyad / Wahat Ajyad",md:"Kayan Al Massi / Jawharat",t:[
+[10,15,11413000,13129000,16561000],[16,20,9920000,11636000,15069000],[21,25,9460000,11176000,14608000],[26,30,9202000,10918000,14350000],
+[31,35,8944000,10660000,14092000],[36,40,8796000,10512000,13945000],[41,45,8686000,10402000,13834000],[49,50,8649000,10365000,13797000]]}};
+const KAMAR=["Quad","Triple","Double"];
+let BATAS="2027-01-20",VISA=135,pilihH="ajyad",pilihK=0;
+const $=id=>document.getElementById(id);
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const usd=n=>"USD "+n.toLocaleString("id-ID"),rp=n=>"Rp"+n.toLocaleString("id-ID");
+const tgl=()=>new Date(BATAS+"T12:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+function buka(v){for(const s of ["home","visa","la","hotel","pesan"])$(s).hidden=s!==v;scrollTo(0,0)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)buka(b.dataset.go)});
+function pesan(k){$("paketSel").value=k;calc();buka("pesan")}
+function daftarHotel(){const h=H[pilihH];
+ const seg=(id,isi,aktif,pilih)=>$(id).replaceChildren(...isi.map(([v,t])=>el("button",{type:"button",textContent:t,ariaPressed:String(v===aktif),onclick:()=>{pilih(v);daftarHotel()}})));
+ seg("pilihHotel",Object.entries(H).map(([k,x])=>[k,x.n]),pilihH,v=>pilihH=v);
+ seg("pilihKamar",KAMAR.map((t,i)=>[i,t]),pilihK,v=>pilihK=v);
+ $("muthowif").hidden=pilihH!=="ajyad";
+ $("info").replaceChildren(el("div",{textContent:"Makkah: "+h.mk}),el("div",{textContent:"Madinah: "+h.md}));
+ $("daftar").replaceChildren(...h.t.map(r=>el("button",{className:"baris",onclick:()=>{$("kamar").value=pilihK;$("pax").value=r[0];pesan(pilihH)}},el("span",{textContent:r[0]+"-"+r[1]+" jamaah"}),el("b",{textContent:rp(r[2+pilihK])}))))}
+function render(){const lama=$("paketSel").value;
+ $("paketSel").replaceChildren(el("option",{value:"visa",textContent:"Visa + Bus"}),
+  ...Object.entries(P).map(([k,p])=>el("option",{value:k,textContent:"LA: "+p.n})),
+  ...Object.entries(H).map(([k,h])=>el("option",{value:k,textContent:"Full LA All In: "+h.n})));
+ if(lama)$("paketSel").value=lama;
+ $("pakets").replaceChildren(...Object.entries(P).map(([k,p])=>el("details",{},el("summary",{},el("span",{textContent:p.n}),el("span",{textContent:p.h?usd(p.h):"Khusus"})),el("ul",{},...p.i.map(x=>el("li",{textContent:x}))),el("button",{className:"gold",textContent:"Pilih paket",onclick:()=>pesan(k)}))));
+ $("mVisa").textContent=usd(VISA)+" per jamaah";$("hVisa").textContent=usd(VISA);$("vb").textContent=VISA;$("tglBatas").textContent=tgl();
+ daftarHotel()}
+function calc(){const k=$("paketSel").value,pax=Math.max(0,parseInt($("pax").value)||0),lewat=$("tiba").value>BATAS;
+ const h=H[k],p=P[k];let nama,harga,uang=usd,ket="",tambah=false;
+ if(h){const km=+$("kamar").value,r=h.t.find(r=>pax>=r[0]&&pax<=r[1]);uang=rp;harga=r&&!lewat?r[2+km]:0;
+  nama="Full Paket LA All In 7 hari: "+h.mk+" (Makkah), "+h.md+" (Madinah), "+KAMAR[km];
+  ket=lewat?"Setelah "+tgl()+" harga hotel berubah, kami konfirmasi.":harga?"Sudah termasuk hotel, visa, bus, dan LA.":"Jumlah ini belum ada di daftar, kami konfirmasi."}
+ else if(p){tambah=$("tambahVisa").checked;nama="LA "+p.n+(tambah?" + Visa + Bus":"");harga=p.h?p.h+(tambah?VISA:0):0;
+  ket=(pax<35?"Di bawah 35 pax, harga disesuaikan. ":"")+(lewat?"Setelah "+tgl()+" harga LA turun, kami konfirmasi.":"")}
+ else{nama="Visa + Bus";harga=VISA;ket=pax<35?"Minimal 35 pax, kami konfirmasi.":""}
+ $("kamarBox").hidden=!h;$("visaBox").hidden=!p;
+ const total=harga?uang(harga*pax):"Harga khusus";
+ $("tot").textContent=total;$("rinci").textContent=(harga?pax+" x "+uang(harga)+". ":"")+ket;
+ const v=i=>$(i).value.trim();
+ $("kirim").href="https://wa.me/966565238759?text="+encodeURIComponent(`Pesanan Trust\nPaket: ${nama}\nJamaah: ${pax}\nPerkiraan: ${total}\nNama: ${v("nama")}\nWA: ${v("wa")}\nTiba: ${v("tiba")||"-"}\nCatatan: ${v("catatan")||"-"}`)}
+$("pesanVisa").onclick=()=>pesan("visa");
+$("f").oninput=$("f").onchange=calc;
+$("f").onsubmit=e=>{e.preventDefault();$("kirim").click()};
+$("kirim").onclick=e=>{if(!$("f").reportValidity())e.preventDefault();else calc()};
+render();calc();
+function csv(t){return t.trim().split(/\r?\n/).map(l=>(l.match(/("[^"]*"|[^,]*)(,|$)/g)||[]).map(c=>c.replace(/,$/,"").replace(/^"|"$/g,"").trim()))}
+function pakaiSheet(teksCsv){const num=v=>parseInt(String(v||"").replace(/\D/g,""))||0,baru={};let n=0;
+ for(const [jenis,kode,min,max,a,b,c] of csv(teksCsv).slice(1)){
+  if(jenis==="hotel"&&H[kode]&&num(min)&&num(max)&&num(a)&&num(b)&&num(c)){(baru[kode]=baru[kode]||[]).push([num(min),num(max),num(a),num(b),num(c)]);n++}
+  else if(jenis==="la"&&P[kode]&&num(a)){P[kode].h=num(a);n++}
+  else if(jenis==="visa"&&num(a)){VISA=num(a);n++}
+  else if(jenis==="batas"&&num(a)&&num(b)&&num(c)){BATAS=num(a)+"-"+String(num(b)).padStart(2,"0")+"-"+String(num(c)).padStart(2,"0");n++}}
+ if(!n)throw new Error("Sheet kosong");
+  for(const k in baru)H[k].t=baru[k];
+ render();calc()}
+fetch("harga.csv",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(pakaiSheet).catch(()=>$("gagal").hidden=false);
+</script></body></html>
